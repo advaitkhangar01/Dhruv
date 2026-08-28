@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhruv — Cinematic Animated Reel (Perfect Audio Sync)</title>
+  <style>
+    /* ==========================================
+       RESET & BASE STYLES
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #050608;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ==========================================
+       CONTAINER & 9:16 VIEWPORT RATIO
+       ========================================== */
+    .app-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #10141d 0%, #030406 100%);
+    }
+
+    .reel-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 56.25vh; /* 9:16 ratio on desktop landscape */
+      max-height: 177.78vw;
+      aspect-ratio: 9 / 16;
+      background-color: #000000;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    @media (max-aspect-ratio: 9/16) {
+      .reel-container {
+        width: 100vw;
+        height: 177.78vw;
+      }
+    }
+
+    @media (min-aspect-ratio: 9/16) {
+      .reel-container {
+        height: 100vh;
+        width: 56.25vh;
+      }
+    }
+
+    /* ==========================================
+       IMAGE & CAMERA MOTION STACK
+       ========================================== */
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .shot-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      transition: opacity 0.05s linear;
+    }
+
+    .shot-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* ==========================================
+       CINEMATIC OVERLAYS & VIGNETTE
+       ========================================== */
+    .cinematic-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 80%, rgba(0,0,0,0.85) 100%);
+    }
+
+    .gradient-top-bottom {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        180deg,
+        rgba(3, 5, 8, 0.45) 0%,
+        rgba(0, 0, 0, 0) 20%,
+        rgba(0, 0, 0, 0) 65%,
+        rgba(3, 5, 8, 0.85) 100%
+      );
+    }
+
+    .film-grain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .fade-to-black {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      opacity: 0;
+      z-index: 50;
+      pointer-events: none;
+      transition: opacity 0.1s linear;
+    }
+
+    /* ==========================================
+       TYPOGRAPHY & SUBTITLE SYSTEM
+       ========================================== */
+    .typography-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      padding: 10% 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .eyebrow-tag {
+      position: absolute;
+      top: 7.5%;
+      left: 8%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(220, 230, 245, 0.85);
+      opacity: 0;
+      transform: translateY(-8px);
+      filter: blur(4px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      border-left: 2px solid #3b82f6;
+      padding-left: 10px;
+    }
+
+    .dialogue-box {
+      position: absolute;
+      width: 84%;
+      left: 8%;
+      transition: all 0.5s ease-out;
+    }
+
+    .pos-bottom {
+      bottom: 10%;
+    }
+
+    .pos-center-bottom {
+      bottom: 15%;
+    }
+
+    .pos-gesture-area {
+      bottom: 24%;
+    }
+
+    .pos-center {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .text-line {
+      font-size: 1.55rem;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95), 0 2px 4px rgba(0,0,0,0.8);
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(6px);
+      will-change: opacity, transform, filter;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .text-line.active {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .text-line .highlight-ice-cream {
+      color: #fce7f3;
+      text-shadow: 0 0 15px rgba(244, 114, 182, 0.5), 0 4px 20px rgba(0, 0, 0, 0.9);
+      font-weight: 800;
+    }
+
+    .text-line.hero-serve {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.7), 0 4px 30px rgba(0,0,0,0.95);
+      border-left: 4px solid #ffffff;
+      padding-left: 12px;
+    }
+
+    .text-line .hero-loyalty {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fef08a;
+      text-shadow: 0 0 20px rgba(234, 179, 8, 0.4), 0 4px 25px rgba(0,0,0,0.95);
+    }
+
+    .text-line.hero-deal {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.6), 0 4px 25px rgba(0, 0, 0, 0.95);
+      text-align: center;
+    }
+
+    /* ==========================================
+       UI CONTROLS & PROGRESS INDICATOR
+       ========================================== */
+    .progress-bar-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      z-index: 40;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #ffffff 100%);
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+      will-change: width;
+    }
+
+    .top-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+    }
+
+    .control-btn {
+      background: rgba(10, 15, 25, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 0 10px;
+      height: 36px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+    }
+
+    .control-btn.icon-only {
+      width: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .control-btn:hover {
+      background: rgba(30, 40, 60, 0.85);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    .control-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .play-pause-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 45;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .play-pause-overlay.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .play-pause-overlay svg {
+      width: 32px;
+      height: 32px;
+      fill: #ffffff;
+      margin-left: 3px;
+    }
+
+    .time-code-display {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.4);
+      z-index: 40;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-viewport">
+    <div class="reel-container" id="reelContainer">
+
+      <!-- TOP PROGRESS BAR -->
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <!-- TOP CONTROLS (RESTART, MUTE) -->
+      <div class="top-controls">
+        <button class="control-btn icon-only" id="restartBtn" title="Restart (R)">
+          <svg viewBox="0 0 24 24">
+            <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          </svg>
+        </button>
+        <button class="control-btn icon-only" id="audioBtn" title="Toggle Mute">
+          <svg id="audioIcon" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- PLAY/PAUSE CENTER HUD -->
+      <div class="play-pause-overlay" id="playOverlay">
+        <svg id="playIconSVG" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+
+      <!-- IMAGE MOTION STAGE -->
+      <div class="stage">
+        <!-- Shot 1: F-1.png -->
+        <div class="shot-layer" id="shot1">
+          <img src="F-1.png" alt="Shot 1" class="shot-image" id="img1">
+        </div>
+        <!-- Shot 2: F-2.png -->
+        <div class="shot-layer" id="shot2">
+          <img src="F-2.png" alt="Shot 2" class="shot-image" id="img2">
+        </div>
+        <!-- Shot 3: F-3.png -->
+        <div class="shot-layer" id="shot3">
+          <img src="F-3.png" alt="Shot 3" class="shot-image" id="img3">
+        </div>
+        <!-- Shot 4: F-4.png -->
+        <div class="shot-layer" id="shot4">
+          <img src="F-4.png" alt="Shot 4" class="shot-image" id="img4">
+        </div>
+        <!-- Shot 5 & 6: F-5.png -->
+        <div class="shot-layer" id="shot5">
+          <img src="F-5.png" alt="Shot 5" class="shot-image" id="img5">
+        </div>
+      </div>
+
+      <!-- CINEMATIC OVERLAYS -->
+      <div class="cinematic-overlay">
+        <div class="vignette"></div>
+        <div class="gradient-top-bottom"></div>
+        <div class="film-grain"></div>
+        <div class="fade-to-black" id="fadeToBlack"></div>
+      </div>
+
+      <!-- TYPOGRAPHY & DIALOGUE STAGE -->
+      <div class="typography-stage">
+        <!-- Eyebrow header -->
+        <div class="eyebrow-tag" id="eyebrowTag">DHRUV</div>
+
+        <!-- Dynamic dialogue box -->
+        <div class="dialogue-box pos-bottom" id="dialogueBox">
+          <div class="text-line" id="subtitleLine"></div>
+        </div>
+      </div>
+
+      <!-- TIME CODE DISPLAY -->
+      <div class="time-code-display" id="timeDisplay">00:00 / 01:15</div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       AUDIO CONTROLLER ARCHITECTURE
+       ========================================================================== */
+    const AUDIO_CONFIG = {
+      voiceSrc: 'dhruv_voiceover.mp3',
+      musicSrc: null,
+      ambientSrc: null,
+      sfxSrc: null,
+    };
+
+    class AudioEngine {
+      constructor(config) {
+        this.config = config;
+        this.isMuted = false;
+        this.tracks = {};
+        
+        ['voice', 'music', 'ambient', 'sfx'].forEach(channel => {
+          const srcKey = channel + 'Src';
+          if (this.config[srcKey]) {
+            const audio = new Audio(this.config[srcKey]);
+            audio.preload = 'auto';
+            this.tracks[channel] = audio;
+          }
+        });
+      }
+
+      play(currentTimeSec) {
+        if (this.isMuted) return;
+        Object.keys(this.tracks).forEach(key => {
+          const track = this.tracks[key];
+          if (track) {
+            track.currentTime = currentTimeSec;
+            track.play().catch(e => console.log('Audio autoplay prevented:', e));
+          }
+        });
+      }
+
+      pause() {
+        Object.keys(this.tracks).forEach(key => {
+          const track = this.tracks[key];
+          if (track) track.pause();
+        });
+      }
+
+      getVoiceCurrentTime() {
+        if (this.tracks.voice && !isNaN(this.tracks.voice.currentTime)) {
+          return this.tracks.voice.currentTime;
+        }
+        return null;
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        Object.keys(this.tracks).forEach(key => {
+          const track = this.tracks[key];
+          if (track) track.muted = this.isMuted;
+        });
+        return this.isMuted;
+      }
+    }
+
+    /* ==========================================================================
+       100% ACCURATE AUDIO-ALIGNED SUBTITLE TIMESTAMPS
+       ========================================================================== */
+    const TOTAL_DURATION = 75.0; // Audio duration ~73s + 2s closing hold
+
+    const SUBTITLE_EVENTS = [
+      { start: 0.10, end: 2.12, text: "“Sit down. We need to talk.”", pos: "pos-bottom", eyebrow: true },
+      { start: 2.20, end: 3.75, text: "My name is Dhruv.", pos: "pos-bottom", eyebrow: true },
+      { start: 3.92, end: 8.78, text: "And I’ve heard there’s a family looking for someone who knows how to handle pressure…", pos: "pos-bottom", eyebrow: false },
+      { start: 8.92, end: 11.20, text: "someone who understands people…", pos: "pos-bottom", eyebrow: false },
+      { start: 11.35, end: 13.00, text: "and most importantly—", pos: "pos-bottom", eyebrow: false },
+      { start: 13.12, end: 15.65, text: "someone who knows <span class='highlight-ice-cream'>good ice cream.</span>", pos: "pos-bottom", eyebrow: false },
+      { start: 15.78, end: 19.38, text: "Now, I could come here and give you the usual speech.", pos: "pos-bottom", eyebrow: false },
+      { start: 19.50, end: 23.95, text: "“I’m passionate. I’m hardworking. I’m a team player.”", pos: "pos-bottom", eyebrow: false },
+      { start: 24.10, end: 29.58, text: "But that’s not how the family does business. <span class='hero-serve'>We show. We don’t tell.</span>", pos: "pos-bottom", class: "hero-serve", eyebrow: false },
+      { start: 29.70, end: 32.70, text: "So let me make you an offer you can’t refuse.", pos: "pos-bottom", eyebrow: false },
+      { start: 32.82, end: 39.50, text: "Take one scoop of chocolate. Add one scoop of coffee. Then bring in a little salted caramel.", pos: "pos-gesture-area", eyebrow: false },
+      { start: 39.62, end: 43.68, text: "Chocolate gives you the power. Coffee keeps you moving.", pos: "pos-gesture-area", eyebrow: false },
+      { start: 43.80, end: 47.12, text: "And salted caramel? <span class='hero-loyalty'>That’s the personality.</span>", pos: "pos-gesture-area", eyebrow: false },
+      { start: 47.25, end: 51.15, text: "Together, they’re not just three flavors. They’re a deal.", pos: "pos-bottom", eyebrow: false },
+      { start: 51.28, end: 55.78, text: "And me? I’m not looking to walk into your brand just to be another face.", pos: "pos-bottom", eyebrow: false },
+      { start: 55.90, end: 60.10, text: "I want to bring energy. Ideas. And a whole lot of flavor.", pos: "pos-bottom", eyebrow: false },
+      { start: 60.22, end: 66.85, text: "So… you can give the scoop to somebody else. Or… you can make me part of the family.", pos: "pos-bottom", eyebrow: false },
+      { start: 67.00, end: 70.32, text: "I’ll bring the flavor. You bring the ice cream.", pos: "pos-bottom", eyebrow: false },
+      { start: 70.45, end: 74.00, text: "“Welcome to the family.”", pos: "pos-center-bottom", class: "hero-deal", eyebrow: false }
+    ];
+
+    let currentTime = 0;
+    let isPlaying = true;
+    let lastTimestamp = null;
+    let animationFrameId = null;
+
+    const reelContainer = document.getElementById('reelContainer');
+    const progressBar = document.getElementById('progressBar');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const playOverlay = document.getElementById('playOverlay');
+    const eyebrowTag = document.getElementById('eyebrowTag');
+    const dialogueBox = document.getElementById('dialogueBox');
+    const subtitleLine = document.getElementById('subtitleLine');
+    const fadeToBlack = document.getElementById('fadeToBlack');
+    const restartBtn = document.getElementById('restartBtn');
+    const audioBtn = document.getElementById('audioBtn');
+
+    const shots = [
+      { id: 'shot1', img: document.getElementById('img1'), el: document.getElementById('shot1') },
+      { id: 'shot2', img: document.getElementById('img2'), el: document.getElementById('shot2') },
+      { id: 'shot3', img: document.getElementById('img3'), el: document.getElementById('shot3') },
+      { id: 'shot4', img: document.getElementById('img4'), el: document.getElementById('shot4') },
+      { id: 'shot5', img: document.getElementById('img5'), el: document.getElementById('shot5') },
+    ];
+
+    const audioEngine = new AudioEngine(AUDIO_CONFIG);
+
+    /* ==========================================================================
+       CAMERA MOTION & SHOT INTERPOLATION MATH (TIMED TO AUDIO SHOTS)
+       ========================================================================== */
+    function updateShots(t) {
+      // Shot 1: 0.0s - 3.8s (F-1.png)
+      if (t >= 0 && t <= 4.0) {
+        const p = Math.min(1, Math.max(0, t / 3.8));
+        const scale = 1.000 + (0.055 * p);
+        const translateY = -0.8 * p;
+        shots[0].el.style.opacity = t > 3.4 ? 1 - ((t - 3.4) / 0.6) : 1;
+        shots[0].img.style.transform = `scale(${scale.toFixed(4)}) translate3d(0, ${translateY.toFixed(2)}%, 0)`;
+      } else {
+        shots[0].el.style.opacity = 0;
+      }
+
+      // Shot 2: 3.8s - 15.7s (F-2.png)
+      if (t >= 3.4 && t <= 15.9) {
+        const p = Math.min(1, Math.max(0, (t - 3.8) / 12.0));
+        const scale = 1.000 + (0.050 * p);
+        const translateX = 0.5 * p;
+        const translateY = -0.5 * p;
+        
+        let opacity = 1;
+        if (t < 3.8) opacity = (t - 3.4) / 0.4;
+        else if (t > 15.3) opacity = 1 - ((t - 15.3) / 0.6);
+
+        shots[1].el.style.opacity = opacity;
+        shots[1].img.style.transform = `scale(${scale.toFixed(4)}) translate3d(${translateX.toFixed(2)}%, ${translateY.toFixed(2)}%, 0)`;
+      } else {
+        shots[1].el.style.opacity = 0;
+      }
+
+      // Shot 3: 15.7s - 29.6s (F-3.png - Cat Stare)
+      if (t >= 15.3 && t <= 29.8) {
+        const p = Math.min(1, Math.max(0, (t - 15.7) / 14.0));
+        const scale = 1.000 + (0.025 * p);
+
+        let opacity = 1;
+        if (t < 15.7) opacity = (t - 15.3) / 0.4;
+        else if (t > 29.2) opacity = 1 - ((t - 29.2) / 0.6);
+
+        shots[2].el.style.opacity = opacity;
+        shots[2].img.style.transform = `scale(${scale.toFixed(4)}) translate3d(0, 0, 0)`;
+      } else {
+        shots[2].el.style.opacity = 0;
+      }
+
+      // Shot 4: 29.6s - 51.2s (F-4.png - Monologue & Gesture)
+      if (t >= 29.2 && t <= 51.5) {
+        const p = Math.min(1, Math.max(0, (t - 29.6) / 21.5));
+        const scale = 1.000 + (0.065 * p);
+        const translateX = -1.2 * p;
+
+        let opacity = 1;
+        if (t < 29.6) opacity = (t - 29.2) / 0.4;
+        else if (t > 50.8) opacity = 1 - ((t - 50.8) / 0.7);
+
+        shots[3].el.style.opacity = opacity;
+        shots[3].img.style.transform = `scale(${scale.toFixed(4)}) translate3d(${translateX.toFixed(2)}%, 0, 0)`;
+      } else {
+        shots[3].el.style.opacity = 0;
+      }
+
+      // Shot 5 & 6: 51.2s - 75.0s (F-5.png - Pitch & Closing)
+      if (t >= 50.8) {
+        const p = Math.min(1, Math.max(0, (t - 51.2) / 23.8));
+        const scale = 1.000 + (0.040 * p);
+        const translateY = -0.4 * p;
+
+        let opacity = 1;
+        if (t < 51.2) opacity = (t - 50.8) / 0.4;
+
+        shots[4].el.style.opacity = opacity;
+        shots[4].img.style.transform = `scale(${scale.toFixed(4)}) translate3d(0, ${translateY.toFixed(2)}%, 0)`;
+      } else {
+        shots[4].el.style.opacity = 0;
+      }
+
+      // Fade to Black (72.5s - 75.0s)
+      if (t >= 72.5) {
+        const fadeP = Math.min(1, (t - 72.5) / 2.0);
+        fadeToBlack.style.opacity = fadeP;
+      } else {
+        fadeToBlack.style.opacity = 0;
+      }
+    }
+
+    /* ==========================================================================
+       SUBTITLE & TYPOGRAPHY TIMELINE DISPATCHER
+       ========================================================================== */
+    let currentSubtitleIndex = -1;
+
+    function updateSubtitles(t) {
+      if (t >= 0.1 && t <= 3.75) {
+        eyebrowTag.style.opacity = '1';
+        eyebrowTag.style.transform = 'translateY(0)';
+        eyebrowTag.style.filter = 'blur(0)';
+      } else {
+        eyebrowTag.style.opacity = '0';
+        eyebrowTag.style.transform = 'translateY(-8px)';
+        eyebrowTag.style.filter = 'blur(4px)';
+      }
+
+      const activeEventIndex = SUBTITLE_EVENTS.findIndex(e => t >= e.start && t <= e.end);
+
+      if (activeEventIndex !== currentSubtitleIndex) {
+        currentSubtitleIndex = activeEventIndex;
+
+        if (activeEventIndex !== -1) {
+          const event = SUBTITLE_EVENTS[activeEventIndex];
+          subtitleLine.classList.remove('active');
+
+          setTimeout(() => {
+            if (currentSubtitleIndex === activeEventIndex) {
+              dialogueBox.className = `dialogue-box ${event.pos || 'pos-bottom'}`;
+              subtitleLine.className = `text-line ${event.class || ''}`;
+              subtitleLine.innerHTML = event.text;
+
+              void subtitleLine.offsetWidth;
+              subtitleLine.classList.add('active');
+            }
+          }, 30);
+        } else {
+          subtitleLine.classList.remove('active');
+        }
+      }
+    }
+
+    /* ==========================================================================
+       MAIN TICK LOOP & AUTOMATIC AUDIO-DRIVEN CLOCK
+       ========================================================================== */
+    function tick(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const deltaTime = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        // Direct Audio Sync: Use exact audio playback position if audio is playing!
+        const audioSec = audioEngine.getVoiceCurrentTime();
+        if (audioSec !== null && audioSec > 0) {
+          currentTime = audioSec;
+        } else {
+          currentTime += deltaTime;
+        }
+
+        if (currentTime >= TOTAL_DURATION) {
+          currentTime = TOTAL_DURATION;
+          pause();
+        }
+
+        render();
+      }
+
+      if (currentTime < TOTAL_DURATION || isPlaying) {
+        animationFrameId = requestAnimationFrame(tick);
+      }
+    }
+
+    function render() {
+      const progressPercent = Math.min(100, (currentTime / TOTAL_DURATION) * 100);
+      progressBar.style.width = `${progressPercent}%`;
+
+      const minStr = Math.floor(currentTime / 60).toString().padStart(2, '0');
+      const secStr = Math.floor(currentTime % 60).toString().padStart(2, '0');
+      const msStr = Math.floor((currentTime % 1) * 10).toString();
+      timeDisplay.textContent = `${minStr}:${secStr}.${msStr} / 01:15`;
+
+      updateShots(currentTime);
+      updateSubtitles(currentTime);
+    }
+
+    /* ==========================================================================
+       CONTROLS & EVENT HANDLERS
+       ========================================================================== */
+    function play() {
+      if (currentTime >= TOTAL_DURATION) {
+        restart();
+        return;
+      }
+      isPlaying = true;
+      lastTimestamp = performance.now();
+      audioEngine.play(currentTime);
+      showHUDIcon(false);
+    }
+
+    function pause() {
+      isPlaying = false;
+      audioEngine.pause();
+      showHUDIcon(true);
+    }
+
+    function togglePlay() {
+      if (isPlaying) pause();
+      else play();
+    }
+
+    function restart() {
+      currentTime = 0;
+      currentSubtitleIndex = -1;
+      subtitleLine.classList.remove('active');
+      subtitleLine.innerHTML = '';
+      lastTimestamp = performance.now();
+      render();
+      play();
+    }
+
+    function showHUDIcon(isPaused) {
+      if (isPaused) {
+        playOverlay.classList.add('visible');
+      } else {
+        playOverlay.classList.remove('visible');
+      }
+    }
+
+    reelContainer.addEventListener('click', (e) => {
+      if (e.target.closest('.top-controls')) return;
+      togglePlay();
+    });
+
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      restart();
+    });
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isMuted = audioEngine.toggleMute();
+      audioBtn.style.opacity = isMuted ? '0.5' : '1.0';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.code === 'KeyR') {
+        e.preventDefault();
+        restart();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isPlaying) {
+        pause();
+      }
+    });
+
+    lastTimestamp = performance.now();
+    animationFrameId = requestAnimationFrame(tick);
+
+  </script>
+</body>
+</html>

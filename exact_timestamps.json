@@ -1,0 +1,154 @@
+[
+  {
+    "start": 0,
+    "end": 0,
+    "text": "\u201cSit down. We need to talk.\u201d",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": true
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "My name is Dhruv.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": true
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "And I\u2019ve heard there\u2019s a family looking for someone who knows how to handle pressure\u2026",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "someone who understands people\u2026",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "and most importantly\u2014",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "someone who knows good ice cream.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "Now, I could come here and give you the usual speech.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "\u201cI\u2019m passionate. I\u2019m hardworking. I\u2019m a team player.\u201d",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "But that\u2019s not how the family does business. We show. We don\u2019t tell.",
+    "pos": "pos-bottom",
+    "class": "hero-serve",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "So let me make you an offer you can\u2019t refuse.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "Take one scoop of chocolate. Add one scoop of coffee. Then bring in a little salted caramel.",
+    "pos": "pos-gesture-area",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "Chocolate gives you the power. Coffee keeps you moving.",
+    "pos": "pos-gesture-area",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "And salted caramel? That\u2019s the personality.",
+    "pos": "pos-gesture-area",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "Together, they\u2019re not just three flavors. They\u2019re a deal.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "And me? I\u2019m not looking to walk into your brand just to be another face.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "I want to bring energy. Ideas. And a whole lot of flavor.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "So\u2026 you can give the scoop to somebody else. Or\u2026 you can make me part of the family.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "I\u2019ll bring the flavor. You bring the ice cream.",
+    "pos": "pos-bottom",
+    "class": "",
+    "eyebrow": false
+  },
+  {
+    "start": 0,
+    "end": 0,
+    "text": "\u201cWelcome to the family.\u201d",
+    "pos": "pos-center-bottom",
+    "class": "hero-deal",
+    "eyebrow": false
+  }
+]
